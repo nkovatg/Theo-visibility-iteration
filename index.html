@@ -1052,6 +1052,22 @@ body[data-version="2"] .atg-starwrap{animation:atgChatPulse 2.4s ease-in-out inf
 @keyframes atgChatPulse{0%,100%{filter:blur(0);opacity:1}50%{filter:blur(.96px);opacity:.873}}
 body[data-version="2"] .atg-icon .atg-sm{fill:#fff}
 body[data-version="2"] .atg-chat__tip{color:#fff;font-weight:600}
+/* Version 3 "Fade in": starts with no outline (same pill and star as Light). After 0.4s the outline draws in clockwise from the pill's top-left
+   at a constant speed (JS-driven, 3s, soft leading end) with the gradient held still, lightest at the start point. A second sweep (1.8s) then redraws it in the original gradient colours, and the light fade travels once round the outline and
+   back to that start point (8.4s), then everything eases to a pause. */
+@property --atg-d{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --atg-r{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --atg-e{syntax:'<angle>';inherits:false;initial-value:-8deg}
+/* the first draw-in is lightened (50% white wash); once the line has closed, a second sweep from the start point redraws it in the original gradient colours */
+@keyframes atgChatRecolor{from{--atg-e:-8deg}to{--atg-e:366deg}}
+@keyframes atgChatRing{from{--atg-r:0deg}to{--atg-r:360deg}}
+body[data-version="3"] .atg-chat__launcher{--atg-d:0deg;border:0;padding:13px 16px 13px 13px;background:#fff;animation:none}
+body[data-version="3"] .atg-chat__launcher::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;--atg-e:-8deg;--atg-a:calc(var(--atg-a0,315deg) + var(--atg-h,0deg) + var(--atg-r,0deg));
+  background:conic-gradient(from var(--atg-a0,315deg),transparent var(--atg-e),rgba(255,255,255,.5) calc(var(--atg-e) + 8deg)),conic-gradient(from var(--atg-a),#d0b9f8 0deg,#b591f8 60deg,#5414cc 140deg,#4800cc 220deg,#5414cc 290deg,#b591f8 330deg,#d0b9f8 360deg);
+  mask:conic-gradient(from var(--atg-a0,315deg),#000 calc(var(--atg-d) - 6deg),transparent var(--atg-d)),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:intersect,exclude;
+  animation:atgChatRecolor 1.8s ease-in-out 3.4s 1 both,atgChatRing 8.4s linear 5.2s 1 both}
+@media (prefers-reduced-motion:reduce){body[data-version="3"] .atg-chat__launcher{--atg-d:366deg}body[data-version="3"] .atg-chat__launcher::before{animation:none!important;--atg-e:366deg}}
 @keyframes atgChatTipIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @keyframes atgChatTipOut{from{transform:translateY(0)}to{transform:translateY(-100%)}}
 @keyframes atgChatFadeIn{from{opacity:0}to{opacity:1}}
@@ -1116,6 +1132,7 @@ body[data-version="2"] .atg-chat__tip{color:#fff;font-weight:600}
     <div class="seg seg-col" id="versionSeg" role="group" aria-label="Version">
       <button data-version="1" aria-pressed="true">Light</button>
       <button data-version="2" aria-pressed="false">Dark</button>
+      <button data-version="3" aria-pressed="false">Fade in</button>
     </div></section>
   <section><h6>Site</h6>
     <div class="seg" id="siteSeg" role="group" aria-label="Site">
@@ -2763,9 +2780,10 @@ function chatMotion(on,instant){
 }
 function chatReduced(){ return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function chatV2(){ return document.body.dataset.version==='2'; }
+function chatV3(){ return document.body.dataset.version==='3'; }
 function chatNudge(){
   if(CHAT.used||CHAT.active||chatReduced()) return;
-  if(chatV2()){ clearTimeout(CHAT.mT); chatMotion(true); CHAT.mT=setTimeout(()=>chatMotion(false),5000); return; }   /* v2: hover/focus plays 5s, then eases to a stop */
+  if(chatV2()||chatV3()){ clearTimeout(CHAT.mT); chatMotion(true); CHAT.mT=setTimeout(()=>chatMotion(false),5000); return; }   /* v2: hover/focus plays 5s, then eases to a stop */
   if(CHAT.compact&&!CHAT.hover) return;
   chatMotion(true);
 }
@@ -2775,10 +2793,40 @@ function chatCompactMotion(compact){
   clearTimeout(CHAT.mT);
   if(CHAT.used||chatReduced()) return;
   chatMotion(true);
-  if(compact||chatV2()) CHAT.mT=setTimeout(()=>chatMotion(false),5000);
+  if(compact||chatV2()||chatV3()) CHAT.mT=setTimeout(()=>chatMotion(false),5000);
 }
 /* after (re)building the widget or switching version: run if Theo hasn't been used, otherwise sit at rest */
-function chatSync(){ CHAT.active=false; clearTimeout(CHAT.mT); if(chatReduced()) return; if(CHAT.used){ chatMotion(false,true); return; } const c=!!(CHAT.compact&&!CHAT.hover); CHAT.wasCompact=c; chatCompactMotion(c); }
+/* Fade in version: draw the outline at constant speed along the pill's edge, from its top-left, clockwise.
+   The reveal angle is derived from the point on the stadium-shaped outline reached at each moment. */
+function chatRingAngle(w,h,p){
+  const r=h/2, L=Math.max(0,w-h), P=2*L+2*Math.PI*r, s=p*P; let x,y;
+  if(s<=L){ x=-L/2+s; y=-r; }
+  else if(s<=L+Math.PI*r){ const f=(s-L)/r; x=L/2+r*Math.sin(f); y=-r*Math.cos(f); }
+  else if(s<=2*L+Math.PI*r){ x=L/2-(s-L-Math.PI*r); y=r; }
+  else { const f=(s-2*L-Math.PI*r)/r; x=-L/2-r*Math.sin(f); y=r*Math.cos(f); }
+  return (Math.atan2(x,-y)*180/Math.PI+360)%360;
+}
+function chatDraw(instant){
+  const b=document.querySelector('.atg-chat__launcher'); if(!b) return;
+  clearTimeout(CHAT.drawT); CHAT.drawTok=(CHAT.drawTok||0)+1; const tok=CHAT.drawTok;
+  const w=b.offsetWidth, h=b.offsetHeight, a0=chatRingAngle(w,h,0);
+  b.style.setProperty('--atg-a0',a0.toFixed(1)+'deg');
+  if(instant||chatReduced()){ b.style.setProperty('--atg-d','366deg'); b.style.setProperty('--atg-h','0deg'); return; }
+  b.style.setProperty('--atg-d','0deg'); b.style.setProperty('--atg-h','0deg');
+  CHAT.drawT=setTimeout(()=>{
+    const t0=performance.now(), dur=3000;
+    (function step(now){
+      if(CHAT.drawTok!==tok) return;
+      const k=Math.min(1,(now-t0)/dur), p=0.5-0.5*Math.cos(Math.PI*k);   /* ease-in-out along the outline's length */
+      const d=k>=1?366:(p<=0?0:(chatRingAngle(w,h,p)-a0+360)%360);
+      b.style.setProperty('--atg-d',d.toFixed(1)+'deg');
+      if(k<1) requestAnimationFrame(step);
+    })(t0);
+  },400);
+}
+function chatSync(){ CHAT.active=false; clearTimeout(CHAT.mT); if(chatV3()) chatDraw(CHAT.used); if(chatReduced()) return; if(CHAT.used){ chatMotion(false,true); return; } const c=!!(CHAT.compact&&!CHAT.hover); CHAT.wasCompact=c;
+  if(chatV3()&&!c){ chatMotion(true); CHAT.mT=setTimeout(()=>chatMotion(false),13600); return; }   /* Fade in: 0.4s wait + 3s draw + 1.8s recolour + 8.4s fade, then ease to a pause */
+  chatCompactMotion(c); }
 function chatReset(){ CHAT.open=false; CHAT.used=false; CHAT.msgs=[]; CHAT.draft=''; const L=chatEl(); if(L) L.remove(); chatMount(); }
 window.addEventListener('resize',()=>requestAnimationFrame(chatPos));
 
