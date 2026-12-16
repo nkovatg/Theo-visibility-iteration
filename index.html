@@ -998,22 +998,28 @@ nav[aria-label="Genres"] .genre-static{pointer-events:none;cursor:default}
 .m .ct-row{margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
 </style>
 </head>
-<style id="hide-code-inspect">/* Code inspect hidden for now – delete this rule (and restore the line below) to bring it back */
-.side section:has(#inspectSw){display:none}
-/* Jira ticket reference hidden for now – delete this rule to show it again */
+<style id="hide-code-inspect">/* Jira ticket reference hidden for now – delete this rule to show it again */
 .jira-badge{display:none!important}
+/* Light and Fade in versions hidden (Dark only in this build) */
+#versionSeg button:not([data-version="2"]){display:none}
+/* Version section hidden (Dark is the only build) */
+.side section:has(#versionSeg){display:none}
 /* browser switcher + current state hidden for now (kept in the DOM so the prototype script still works) */
 .side section:has(#browserSeg),.side section:has(#status),.side section:has(#siteSeg){display:none}
 .side section:has(#versionSeg) .seg{grid-template-columns:1fr}</style>
 <style id="atg-chat-css">
+/* Backdrop brand purple scale used by the Theo widget. Figma variables: primitives.color.brand.one.N
+   (400 = color.surface.significance.resting.primary, 600 = color.surface.significance.hovered.primary) */
+:root{--bd-brand-one-50:#f7f2ff;--bd-brand-one-100:#eee5ff;--bd-brand-one-150:#deccff;--bd-brand-one-200:#c4a3ff;--bd-brand-one-250:#a97aff;--bd-brand-one-300:#955cff;--bd-brand-one-350:#782eff;--bd-brand-one-400:#5a00ff;--bd-brand-one-450:#5300eb;--bd-brand-one-500:#4c00d6;--bd-brand-one-550:#4400c2;--bd-brand-one-600:#3a00a3;--bd-brand-one-700:#20005c}
+
 /* ---------- Theo AI chat widget (mock-up of atgtickets.com concierge) ---------- */
 .atg-chat{position:absolute;left:0;z-index:30;overflow:hidden;pointer-events:none;font-family:var(--bd-font);font-size:16px;line-height:24px;color:#0d0d0d}
 .atg-chat *{box-sizing:border-box}
-.atg-chat button{font:inherit;color:inherit;cursor:pointer}
+:where(.atg-chat) button{font:inherit;color:inherit;cursor:pointer}   /* :where keeps this at zero specificity so component rules (e.g. the white send arrow) win */
 
 /* Launcher pill */
 .atg-chat__launcher{position:absolute;right:16px;bottom:16px;z-index:9;display:flex;align-items:center;gap:8px;height:50px;padding:10px 13px 10px 10px;margin:0;border:3px solid transparent;border-radius:198px;overflow:hidden;white-space:nowrap;pointer-events:auto;
-  --atg-a:315deg;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--atg-a),#d0b9f8 0deg,#b591f8 60deg,#5414cc 140deg,#4800cc 220deg,#5414cc 290deg,#b591f8 330deg,#d0b9f8 360deg) border-box;animation:atgChatSpin 8.4s linear infinite;
+  --atg-a:315deg;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--atg-a),var(--bd-brand-one-200) 0deg,var(--bd-brand-one-250) 60deg,var(--bd-brand-one-500) 140deg,var(--bd-brand-one-550) 220deg,var(--bd-brand-one-500) 290deg,var(--bd-brand-one-250) 330deg,var(--bd-brand-one-200) 360deg) border-box;animation:atgChatSpin 8.4s linear infinite;
   transition:width .3s cubic-bezier(.4,0,.2,1),opacity .15s ease-in-out,visibility 0s}
 .atg-chat__launcher:focus-visible{outline:2px solid #0d0d0d;outline-offset:2px}
 .atg-chat__launcher svg{flex:none;width:24px;height:24px;color:#5a00ff;transition:fill .2s cubic-bezier(.4,0,.2,1)}
@@ -1030,9 +1036,9 @@ body[data-version="2"] .atg-chat__launcher svg path{fill:#5a00ff}
 @property --atg-a{syntax:'<angle>';inherits:false;initial-value:315deg}
 @keyframes atgChatSpin{from{--atg-a:315deg}to{--atg-a:675deg}}
 .atg-chat svg .atg-sm{transform-box:fill-box;transform-origin:center;animation:atgChatTwinkle 3s ease-in-out infinite}
-@property --atg-tip{syntax:'<color>';inherits:false;initial-value:#1f005a}
+@property --atg-tip{syntax:'<color>';inherits:false;initial-value:#20005c}
 /* Version 1 icon: the star's tips fade to a lighter purple and back (3s). Star is darkest at 0%/100%; the small sparkle peaks just after that. */
-@keyframes atgChatTips{0%,100%{--atg-tip:#1f005a}50%{--atg-tip:#f2ecff}}
+@keyframes atgChatTips{0%,100%{--atg-tip:var(--bd-brand-one-700)}50%{--atg-tip:var(--bd-brand-one-50)}}
 @keyframes atgChatTwinkleV1{0%{opacity:.15;transform:scale(.8)}15%{opacity:1;transform:scale(1.05)}45%{opacity:.7;transform:scale(.95)}70%{opacity:.1;transform:scale(.75)}100%{opacity:.15;transform:scale(.8)}}
 body:not([data-version="2"]) .atg-icon .atg-sm{animation:atgChatTwinkleV1 3s ease-in-out infinite}
 @keyframes atgChatTwinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0;transform:scale(.7)}}
@@ -1043,10 +1049,14 @@ body:not([data-version="2"]) .atg-icon{width:25.2px;height:25.2px;margin:-.6px}
 /* big star: small light spot orbits clockwise (8.4s, same as the border); smaller spot radius = tighter, more visible highlight */
 @property --atg-i{syntax:'<angle>';inherits:false;initial-value:225deg}
 @keyframes atgChatIcon{from{--atg-i:225deg}to{--atg-i:585deg}}
-.atg-star{position:absolute;inset:0;--atg-tip:#1f005a;background:radial-gradient(circle closest-side,#4800cc 0,#4800cc 6%,color-mix(in srgb,#4800cc 50%,var(--atg-tip)) 36%,var(--atg-tip) 68%);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:atgChatTips 3s ease-in-out infinite}
+.atg-star{position:absolute;inset:0;--atg-tip:var(--bd-brand-one-700);background:radial-gradient(circle closest-side,var(--bd-brand-one-550) 0,var(--bd-brand-one-550) 6%,color-mix(in srgb,var(--bd-brand-one-550) 50%,var(--atg-tip)) 36%,var(--atg-tip) 68%);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:atgChatTips 3s ease-in-out infinite}
 /* Version 2: pill background is the animated gradient; icon and text are white */
 body[data-version="2"] .atg-chat__launcher{border:0;padding:13px 16px 13px 13px;background:linear-gradient(90deg,#8a55ff 0%,#8750ff 10%,#7b3aff 20%,#691bff 30%,#5d05ff 40%,#5a00ff 50%,#5d05ff 60%,#691bff 70%,#7b3aff 80%,#8750ff 90%,#8a55ff 100%) 0 0/200% 100% repeat-x;animation:atgChatSlide 14s linear infinite}
 @keyframes atgChatSlide{from{background-position:200% 0}to{background-position:0 0}}
+/* Dark on desktop: pill and icon 15% larger (height 57.5, icon 27.6, padding/gap x1.15); the copy stays a true 16px */
+body[data-version="2"] .atg-chat:not([data-m="1"]){--atg-cw:57.5}
+body[data-version="2"] .atg-chat:not([data-m="1"]) .atg-chat__launcher{height:57.5px;padding:14.95px 18.4px 14.95px 14.95px;gap:9.2px}
+body[data-version="2"] .atg-chat:not([data-m="1"]) .atg-icon{width:27.6px;height:27.6px}
 body[data-version="2"] .atg-star{background:#fff;animation:none}
 .atg-starwrap{position:absolute;inset:0}
 body[data-version="2"] .atg-starwrap{animation:atgChatPulse 2.4s ease-in-out infinite}
@@ -1063,7 +1073,7 @@ body[data-version="2"] .atg-chat__tip{color:#fff;font-weight:600}
 @keyframes atgChatRing{from{--atg-r:0deg}to{--atg-r:360deg}}
 body[data-version="3"] .atg-chat__launcher{--atg-d:0deg;--atg-e:-8deg;border:0;padding:13px 16px 13px 13px;background:#fff;animation:none}
 body[data-version="3"] .atg-chat__launcher::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;--atg-a:calc(var(--atg-a0,315deg) + var(--atg-h,0deg) + var(--atg-r,0deg));
-  background:conic-gradient(from var(--atg-a0,315deg),transparent var(--atg-e),rgba(255,255,255,.5) calc(var(--atg-e) + 8deg)),conic-gradient(from var(--atg-a),#d0b9f8 0deg,#b591f8 60deg,#5414cc 140deg,#4800cc 220deg,#5414cc 290deg,#b591f8 330deg,#d0b9f8 360deg);
+  background:conic-gradient(from var(--atg-a0,315deg),transparent var(--atg-e),rgba(255,255,255,.5) calc(var(--atg-e) + 8deg)),conic-gradient(from var(--atg-a),var(--bd-brand-one-200) 0deg,var(--bd-brand-one-250) 60deg,var(--bd-brand-one-500) 140deg,var(--bd-brand-one-550) 220deg,var(--bd-brand-one-500) 290deg,var(--bd-brand-one-250) 330deg,var(--bd-brand-one-200) 360deg);
   mask:conic-gradient(from var(--atg-a0,315deg),#000 calc(var(--atg-d) - 6deg),transparent var(--atg-d)),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   mask-composite:intersect,exclude;
   animation:atgChatRing 8.4s linear 7s 1 both}
@@ -1074,46 +1084,62 @@ body[data-version="3"] .atg-chat__launcher::before{content:"";position:absolute;
 @keyframes atgChatFadeOut{from{opacity:1}to{opacity:0}}
 
 /* Panel (docked right on desktop, full viewport on mobile) */
-.atg-chat__panel{position:absolute;top:0;right:0;bottom:0;width:390px;max-width:100%;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;background:#fff;border-left:1px solid #e0e0e0;box-shadow:0 2px 4px rgba(0,0,0,.2);clip-path:inset(0 0 0 -4px);
+.atg-chat__panel{position:absolute;top:65px;right:0;bottom:0;width:390px;max-width:100%;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;background:#fff;border-left:1px solid #e0e0e0;box-shadow:0 2px 4px rgba(0,0,0,.2);clip-path:inset(0 0 0 -4px);
   visibility:hidden;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1),visibility 0s .3s}
 .atg-chat.is-open .atg-chat__panel{visibility:visible;transform:none;transition:transform .3s cubic-bezier(.4,0,.2,1),visibility 0s}
-.atg-chat[data-m="1"] .atg-chat__panel{width:100%;border-left:0;box-shadow:none;clip-path:none;transform:translateY(100%)}
+.atg-chat[data-m="1"] .atg-chat__panel{top:0;width:100%;border-left:0;box-shadow:none;clip-path:none;transform:translateY(100%)}
 .atg-chat[data-m="1"].is-open .atg-chat__panel{transform:none}
 .atg-chat__head{flex:none;display:flex;align-items:center;gap:24px;padding:12px 16px;border-bottom:1px solid #c2c2c2}
 .atg-chat__head h2{flex:1 1 0;margin:0;overflow:hidden;font-size:16px;line-height:24px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
-.atg-chat__close{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;margin:-8px;border:0;border-radius:198px;background:transparent;transition:background-color .15s cubic-bezier(.4,0,.2,1)}
-.atg-chat__close:hover{background:#f0f0f0}
-.atg-chat__close:focus-visible,.atg-chat__send:focus-visible,.atg-chat__chip:focus-visible{outline:2px solid #0d0d0d;outline-offset:2px}
-.atg-chat__close svg{width:24px;height:24px}
-.atg-chat__body{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:16px;scrollbar-width:thin}
+.atg-chat__reset,.atg-chat__close{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;margin:-8px;border:0;border-radius:198px;background:transparent;transition:background-color .15s cubic-bezier(.4,0,.2,1)}
+.atg-chat__reset:hover,.atg-chat__close:hover{background:#f0f0f0}
+.atg-chat__reset{display:none}
+.atg-chat__panel.has-msgs .atg-chat__reset{display:grid}
+.atg-chat__reset:focus-visible,.atg-chat__close:focus-visible,.atg-chat__send:focus-visible,.atg-chat__chip:focus-visible{outline:2px solid #0d0d0d;outline-offset:2px}
+.atg-chat__reset svg,.atg-chat__close svg{width:24px;height:24px}
+.atg-chat__body{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:16px 16px 40px;scrollbar-width:thin}
 .atg-chat__welcome{display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 24px;border-radius:8px;text-align:center;color:#fff;background-color:#5a00ff;background-image:radial-gradient(182px at 68px calc(100% + 44px),rgba(169,122,255,.7),transparent)}
 .atg-chat__wrow{display:flex;align-items:center;gap:8px;padding:6px 0}
-.atg-chat__wrow svg{width:40px;height:40px;color:rgba(255,255,255,.7)}
+.atg-chat__wrow svg{width:40px;height:40px;color:#fff}
 .atg-chat__wrow p{margin:0;font-size:20px;line-height:28px;font-weight:600}
-.atg-chat__welcome>p{margin:0;color:#e7dcff}
-.atg-chat__msg{max-width:calc(100% - 16px);padding:12px 16px;border-radius:0 8px 8px 8px;background:#f0f0f0;align-self:flex-start;overflow-wrap:anywhere}
-.atg-chat__msg.is-user{align-self:flex-end;border-radius:8px 0 8px 8px;background:#5a00ff;color:#fff}
+.atg-chat__welcome>p{margin:0;padding:0 28px;font-weight:600;color:#fff}
+.atg-chat__msg{margin:0 16px 0 0;padding:12px 16px;border-radius:0 8px 8px;background:#f0f0f0;overflow-wrap:anywhere}
+.atg-chat__msg.is-user{margin:0 0 0 16px;border-radius:8px;background:var(--bd-brand-one-100);color:#0d0d0d}
 .atg-chat__thread{display:flex;flex-direction:column;gap:16px}
 .atg-chat__thread:empty{display:none}
-.atg-chat__chips{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.atg-chat__panel.has-msgs .atg-chat__chips{display:none}
+.atg-chat__chips{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:0;padding:0;list-style:none}
+.atg-chat__chips:empty{display:none}
+.atg-chat__panel.has-msgs .atg-chat__chips--start{display:none}
 .atg-chat__chip{display:inline-flex;align-items:center;max-width:100%;padding:8px 12px;border:1px solid #0d0d0d;border-radius:198px;background:#fff;text-align:left;white-space:normal;transition:background-color .15s,color .15s,border-color .15s}
 .atg-chat__chip:hover{background:#f0f0f0;color:#3a00a3;border-color:#20005c}
+.atg-chat__feedback{display:flex;gap:8px;margin:0}
+.atg-chat__feedback[hidden]{display:none}
+.atg-chat__fb{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:0 -8px;padding:0;border:0;border-radius:198px;background:transparent;transition:background-color .15s cubic-bezier(.4,0,.2,1)}
+.atg-chat__fb:first-child{margin-left:-8px}
+.atg-chat__fb:hover{background:#f0f0f0}
+.atg-chat__fb:focus-visible{outline:2px solid #0d0d0d;outline-offset:2px}
+.atg-chat__fb svg{width:24px;height:24px}
+.atg-chat__fb svg:nth-child(2){display:none}   /* the filled icons are kept in the markup but never shown: thumbs stay outlined */
+.atg-chat__fb[aria-pressed="true"]{background:#f0f0f0}   /* neutral grey circle marks the chosen thumb, no colour */
 .atg-chat__legal{margin:0;font-size:14px;line-height:20px;color:#4a4a4a}
 .atg-chat__legal a{color:inherit;text-decoration:underline}
 .atg-chat__form{position:relative;flex:none;padding:16px;margin:0}
-.atg-chat__glow{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;background:radial-gradient(60% 90% at 50% 110%,rgba(169,122,255,.45),rgba(169,122,255,0))}
-.atg-chat__field{position:relative;display:flex;align-items:flex-start;gap:8px;min-height:56px;padding:15px 12px;border:1px solid #858585;border-radius:4px;background:#fff}
-.atg-chat__field:focus-within{border-color:#0d0d0d;box-shadow:0 0 0 1px #0d0d0d}
-.atg-chat__field textarea{flex:1;min-width:0;height:24px;max-height:96px;padding:0;margin:0;border:0;outline:0;resize:none;background:transparent;font:inherit;color:#0d0d0d}
+.atg-chat__glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s}
+.atg-chat__panel.is-thinking .atg-chat__glow{opacity:1}
+.atg-chat__glow i{position:absolute;display:block}
+.atg-chat__glow i:nth-child(1){left:73px;top:-61px;width:287px;height:207px;background:radial-gradient(closest-side,var(--bd-brand-one-250) 37%,rgba(169,122,255,.5) 68.5%,rgba(169,122,255,0) 100%)}
+.atg-chat__glow i:nth-child(2){left:16px;top:-64px;width:181px;height:166px;opacity:.5;background:radial-gradient(closest-side,#4b91fc 11.8%,rgba(75,145,252,.5) 55.9%,rgba(75,145,252,0) 100%)}  /* #4b91fc = primitives.color.blue.350 */
+.atg-chat__field{position:relative;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 12px 0 0;border:1px solid #858585;border-radius:4px;background:#fff}
+.atg-chat__field:focus-within{border-color:#0d0d0d}
+.atg-chat__field textarea{flex:1;min-width:0;height:24px;max-height:96px;padding:7px 11px;margin:0;box-sizing:content-box;border:0;outline:0;resize:none;background:transparent;font:inherit;color:#0d0d0d}
 .atg-chat__field textarea::placeholder{color:#696969;opacity:1}
-.atg-chat__send{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:-4px -4px -4px 0;padding:0;border:0;border-radius:198px;background:#5a00ff;color:#fff;transition:background-color .15s,opacity .15s}
-.atg-chat__send:hover{background:#4600c7}
-.atg-chat__send[disabled]{opacity:.35;cursor:default;pointer-events:none}
-.atg-chat__send svg{width:20px;height:20px}
+.atg-chat__send{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:8px;background:#5a00ff;color:#fff;transition:background-color .15s}
+.atg-chat__send:hover{background:var(--bd-brand-one-600)}
+.atg-chat__send[disabled]{display:none}
+.atg-chat__send svg{width:24px;height:24px}
 @media (prefers-reduced-motion:reduce){.atg-chat *{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
-<body>
+<body data-version="2">
 <header class="proto-bar">
   <div class="proto-title"><b>Making Theo more visible</b><a class="jira-badge" href="https://ambassadors.atlassian.net/browse/POST-1971" target="_blank" rel="noopener" aria-label="Jira ticket POST-1971 (opens Jira in a new tab)">Jira ticket: POST-1971<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>
   <div class="proto-center"><div class="proto-group" role="group" aria-label="Device">
@@ -1130,8 +1156,8 @@ body[data-version="3"] .atg-chat__launcher::before{content:"";position:absolute;
     <button class="sw-row" id="inspectSw" role="switch" aria-checked="false" aria-label="Inspect on hover"><span class="sw-track"><i></i></span></button></div></section>
   <section><h6>Version</h6>
     <div class="seg seg-col" id="versionSeg" role="group" aria-label="Version">
-      <button data-version="1" aria-pressed="true">Light</button>
-      <button data-version="2" aria-pressed="false">Dark</button>
+      <button data-version="1" aria-pressed="false">Light</button>
+      <button data-version="2" aria-pressed="true">Dark</button>
       <button data-version="3" aria-pressed="false">Fade in</button>
     </div></section>
   <section><h6>Site</h6>
@@ -2194,7 +2220,7 @@ const FAMNORM=s=>s.replace(/['"]/g,'').replace(/\s*,\s*/g,', ').trim().toLowerCa
 
 /* ---------- component detection ---------- */
 const TAGNAME={a:'Link',button:'Button',h1:'Heading 1',h2:'Heading 2',h3:'Heading 3',h4:'Heading 4',h5:'Heading 5',h6:'Heading 6',p:'Paragraph',img:'Image',svg:'Icon',ul:'List',ol:'List',li:'List item',nav:'Navigation',header:'Header',footer:'Footer',section:'Section',main:'Main',input:'Input',span:'Text',div:'Container',article:'Article',label:'Label',picture:'Picture',small:'Small text',form:'Form',aside:'Aside'};
-const PROTO={'nearyou':'Near you','ny-placeholder':'Near you banner','bd-menu':'Menu','bd-menu__search':'Menu search','bd-menu__opts':'Menu options','bd-menu__empty':'Menu empty state','bd-select':'Select','bd-select__field':'Select field','bd-btn':'Button','bd-showcard':'ShowCard','bd-contentcard':'ContentCard','bd-option':'Menu option','bd-checkbox':'Checkbox','bd-link':'Link','bd-spinner':'Spinner','bd-header':'Header','bd-footer':'Footer','bd-search':'Search','bd-standalone':'Standalone link','bd-snackbar':'Snackbar','geo-el':'Locate button (Chrome <geolocation>)','pin-wrap':'Locate button wrapper'};
+const PROTO={'atg-chat__launcher':'Chat launcher','atg-chat__panel':'Chat panel','atg-chat__head':'Chat header','atg-chat__welcome':'Welcome card','atg-chat__msg':'Chat message','atg-chat__chip':'Suggestion chip','atg-chat__field':'Chat input','atg-chat__send':'Send button','atg-chat__close':'Close button','atg-chat__tip':'Suggestion text','atg-chat__tips':'Suggestion text','atg-icon':'Sparkle icon','atg-star':'Sparkle (big star)','nearyou':'Near you','ny-placeholder':'Near you banner','bd-menu':'Menu','bd-menu__search':'Menu search','bd-menu__opts':'Menu options','bd-menu__empty':'Menu empty state','bd-select':'Select','bd-select__field':'Select field','bd-btn':'Button','bd-showcard':'ShowCard','bd-contentcard':'ContentCard','bd-option':'Menu option','bd-checkbox':'Checkbox','bd-link':'Link','bd-spinner':'Spinner','bd-header':'Header','bd-footer':'Footer','bd-search':'Search','bd-standalone':'Standalone link','bd-snackbar':'Snackbar','geo-el':'Locate button (Chrome <geolocation>)','pin-wrap':'Locate button wrapper'};
 function comp(el){
   const cl=[...el.classList], tag=el.tagName.toLowerCase();
   const o={name:'',lib:'',mods:[],via:[],emo:cl.filter(c=>/^(mui|css)-[a-z0-9]+$/i.test(c)),testid:el.getAttribute('data-testid')||'',tag};
@@ -2220,7 +2246,7 @@ function comp(el){
   return o;
 }
 function trail(el){
-  const site=document.getElementById('site'), out=[]; let p=el.parentElement;
+  const site=document.getElementById('atgChat'), out=[]; let p=el.parentElement;
   while(p&&p!==site&&out.length<3){
     const c=comp(p), layout=['Box','Stack','Grid','ButtonBase','CardActionArea'].includes(c.name);
     const n=c.testid||(c.lib&&!layout?c.name:'');
@@ -2272,7 +2298,19 @@ function rowsFor(el,cs,r,sc){
   /* background */
   const bg=parseColor(cs.backgroundColor);
   if(bg&&bg.a>0) rows.push({k:'background',v:bg.hex+(bg.a<1?' @ '+Math.round(bg.a*100)+'%':''),sw:cs.backgroundColor,lines:[{toks:colorToks(bg.hex,'bg',bg.a<1)}]});
-  else if(cs.backgroundImage&&cs.backgroundImage!=='none') rows.push({k:'background',v:/gradient/.test(cs.backgroundImage)?'gradient':'image'});
+  else if(cs.backgroundImage&&cs.backgroundImage!=='none'){
+    const gi=/gradient/.test(cs.backgroundImage);
+    rows.push({k:'background',v:gi?'gradient':'image'});
+    if(gi){   /* every colour stop, mapped to the design-system token(s) it equals */
+      const seen=new Set(), lines=[];
+      (cs.backgroundImage.match(/rgba?\([^)]*\)/g)||[]).forEach(col=>{
+        const p=parseColor(col); if(!p||seen.has(p.hex+p.a)) return; seen.add(p.hex+p.a);
+        const toks=colorToks(p.hex,'bg',p.a<1);
+        lines.push({pre:p.hex+(p.a<1?' @ '+Math.round(p.a*100)+'% →':' →'),toks:toks.length?toks:[],mine:p.hex,src:'gradient stop'});
+      });
+      if(lines.length) rows.push({k:'gradient',v:lines.length+' colour stop'+(lines.length>1?'s':''),lines});
+    }
+  }
   /* border */
   const S=['Top','Right','Bottom','Left'];
   const sd=S.map(s=>({s,w:parseFloat(cs['border'+s+'Width']),st:cs['border'+s+'Style'],c:cs['border'+s+'Color']})).map(o=>(o.st==='none'||o.st==='hidden'||!o.w)?null:o);
@@ -2434,7 +2472,7 @@ function refine(r,ds,el,c){
 
 /* ---------- links ---------- */
 const FIG_FILE='https://www.figma.com/design/eTRT6XgtuEPzPObKfDXlNC/Personalisation---location';
-const SB='https://atg-digital.github.io/backdrop/?path=/docs/';
+const SB='https://atg.design/?path=/docs/';   /* Backdrop Storybook (private; sign-in with GitHub). atg-digital.github.io/backdrop redirects here */
 /* only links the design system itself defines in Figma (documentationLinks); nothing is guessed */
 const LINKS={
   '<> button/Tertiary':{mui:'https://mui.com/components/buttons/#main-content'},
@@ -2443,7 +2481,11 @@ const LINKS={
   '<> Section title':{sb:SB+'components-sectiontitle--docs',sbn:'SectionTitle'},
   '<> Link':{sb:SB+'components-link--docs',sbn:'Link'},
   '<> Icon button':{sb:SB+'components-iconbutton--docs',sbn:'IconButton'},
-  '<> Select':{sb:SB+'components-textfield--docs',sbn:'TextField'}
+  '<> Select':{sb:SB+'components-textfield--docs',sbn:'TextField'},
+  'Text field':{sb:SB+'components-textfield--docs',sbn:'TextField'},
+  '<> Typography':{sb:SB+'components-typography--docs',sbn:'Typography'},
+  '<> Chip':{sb:SB+'components-chip--docs',sbn:'Chip'},
+  '<> Chip list':{sb:SB+'components-chiplist--docs',sbn:'ChipList'}
 };
 /* components the design system marks as deprecated (Web library page "DEPRECATE (in use live or need Figma changes)": ⛔💀 _inPageNavButton, _⛔💀 contentCard, ⛔💀 buttonSelect, …) */
 const DEP={'inPageNavButton':'Deprecated in DS but still used in prod','contentCard':'Deprecated in DS but still used in prod','buttonSelect':'Deprecated in DS'};
@@ -2458,11 +2500,53 @@ const ORIG={
   '<> filtersBar':['web','519:32629'],'_dateTimeSelect':['web','519:32750'],'dateTimeSelect (<> NativeSelect)':['web','519:32750'],
   '_genresBar':['web','519:32711'],'genreSelector':['web','504:30864'],'_shortcutFilters':['web','519:32732'],
   'Breadcrumb':['web','252:8284'],'pagination':['web','316:3882'],'_socials':['web','11074:24173'],'_logos':['web','15249:3029'],
-  '<> button/Tertiary':['app','9:529'],'<> button/Primary':['app','9:380'],'<> Link':['app','56:7845'],'<> Icon button':['app','217:1221'],
-  '<> Section title':['app','55:1293'],'<> Typography':['app','7091:5656'],'<> Badge':['app','1399:1275'],'<> Divider':['app','225:957']
+  '<> button/Tertiary':['app','9:529'],'<> button/Primary':['app','9:380'],'<> Link':['app','56:7845'],'<> Icon button':['app','5906:127083'],
+  '<> Section title':['app','55:1293'],'<> Typography':['app','7682:269'],'<> Chip':['app','7251:28913'],'<> Chip list':['app','7251:28952'],'Text field':['web','14607:66'],'<> Badge':['app','1399:1275'],'<> Divider':['app','225:957']
 };
 function figUrl(name){ const o=ORIG[name]; return o?{url:'https://www.figma.com/design/'+LIB[o[0]]+'/?node-id='+o[1].replace(':','-')}:null; }
 const lnk=(url,txt)=>'<a class="lk" href="'+h(url)+'" target="_blank" rel="noopener">'+h(txt)+' ↗</a>';
+
+
+/* ---------- React handover for the Theo widget ----------
+   Read from the live atgtickets.com page (React fiber tree + the Next.js RSC payload + the layout chunk). Component names in the production
+   bundle are minified (shown as "prod bundle name"); props are the ones the live component receives. */
+const MUIAPI=n=>'https://mui.com/material-ui/api/'+n+'/';
+const RMAP={
+  launcher:{comp:'Launcher',min:'R',props:'label ("Ask Theo to help you find a show"), text, previous, collapsed, onClick, onIntent, zIndex',
+    built:[['ButtonBase',MUIAPI('button-base'),'disableRipple, sx']],
+    note:'label becomes the aria-label. text / previous drive the sliding suggestion copy. onIntent fires on pointer-enter, focus and touch-start to warm up the widget.',
+    root:true,tokens:true,proto:'Prototype adds the animated gradient border, star pulse and collapse-on-scroll. Colours are Backdrop tokens.'},
+  panel:{comp:'Panel',min:'O',props:'title="Theo at ATG Tickets"',
+    built:[['Box (role="dialog")',null,'aria-label = title']],note:'Sticky 390px column on desktop, fixed full screen on mobile.',root:true,tokens:true},
+  header:{comp:'Panel header',min:'z',props:'title',built:[['Typography',MUIAPI('typography'),'variant="labelSmall" component="h2" noWrap'],['IconButton',MUIAPI('icon-button'),'size="medium"']],src:'Typography'},
+  title:{comp:'Panel title',min:'z',props:'title',built:[['Typography',MUIAPI('typography'),'variant="labelSmall" component="h2" noWrap']],src:'Typography'},
+  close:{comp:'IconButton',ds:'Backdrop IconButton',src:'IconButton',props:'variant="transparent" ariaLabel="Close concierge"',
+    built:[['IconButton',MUIAPI('icon-button'),'size="medium" · centerRipple · focusRipple']]},
+  reset:{comp:'IconButton',ds:'Backdrop IconButton',src:'IconButton',props:'variant="transparent" (appears once a conversation has started)',built:[['IconButton',MUIAPI('icon-button'),'size="medium"']],note:'Resets the conversation. Aria label in the prototype: Reset conversation (live label not captured).'},
+  feedback:{comp:'Response feedback',props:'prototype: thumbs up / thumbs down after each Theo reply',built:[],note:'Added from the brief. Not captured from the live widget (needs a live conversation).'},
+  fb:{comp:'IconButton',ds:'Backdrop IconButton',src:'IconButton',props:'variant="transparent" aria-pressed (toggle)',built:[['IconButton',MUIAPI('icon-button'),'size="medium"']],note:'Outlined icon at rest, filled in the ATG purple when selected. Tap again to clear.'},
+  welcome:{comp:'Welcome card',min:'rr',props:'title ("Welcome to ATG"), subtitle, text',built:[['Typography',MUIAPI('typography'),'title: variant="labelLarge"']],src:'Typography'},
+  msg:{comp:'Message',min:'n1',props:'role, text',built:[['Typography',MUIAPI('typography'),'variant="bodySmall" component="p"']],src:'Typography'},
+  userMsg:{comp:'Message (user)',min:'n1',props:'role="user", text',built:[['Typography',MUIAPI('typography'),'variant="bodySmall" component="p"']],src:'Typography'},
+  chips:{comp:'Starter prompts',min:'rD',props:'starterPrompts[] (3), disabled',built:[['Chip list',null,'ul of starter prompt chips']],src:'ChipList'},
+  chip:{comp:'Starter prompt chip',min:'is',props:'label, size="large", disabled',ds:'Backdrop Chip',built:[['Typography',MUIAPI('typography'),'variant="bodySmall" component="button"']],src:'Chip'},
+  legal:{comp:'Legal copy',props:'static copy',built:[['Typography',MUIAPI('typography'),'']],src:'Typography'},
+  input:{comp:'Message input',min:'i9',src:'TextField',props:'value, placeholder, multiline, maxRows=4, fullWidth, aria-label="Message the concierge"',ds:'Backdrop TextField',
+    built:[['TextField',MUIAPI('text-field'),'variant="outlined" multiline'],['OutlinedInput',MUIAPI('outlined-input'),'color="primary"']]},
+  send:{comp:'IconButton',ds:'Backdrop IconButton',src:'IconButton',props:'aria-label="Send" (shown once the input has text)',built:[['IconButton',MUIAPI('icon-button'),'size="medium" · 40×40 · radius 8 · surface.significance.resting.primary']],note:'Captured from the live widget while typing.'}
+};
+const RTREE='ConciergeWrapper › ErrorBoundary › Concierge';
+function reactRows(el){
+  const host=el.closest('[data-react]'); const m=host&&RMAP[host.dataset.react]; if(!m) return [];
+  const code=t=>'<code class="sem">'+h(t)+'</code>';
+  const rows=[];
+  rows.push(['In React','<div class="fgname">'+code(m.comp)+(m.ds?' <span class="fgmeta" style="display:inline">'+h(m.ds)+'</span>':'')+'</div><div class="fgmeta">props: '+h(m.props)+'</div>']);
+  if(m.built&&m.built.length) rows.push(['Built from',m.built.map(b=>'<div class="fgname">'+(b[1]?lnk(b[1],b[0]):h(b[0]))+'</div>'+(b[2]?'<div class="fgmeta">'+h(b[2])+'</div>':'')).join('')]);
+  if(m.root) rows.push(['Live source','<div class="fgmeta">Mounted by ConciergeWrapper in app/(main)/layout</div><div class="fgmeta">Feature flag ae-322_concierge_widget</div><div class="fgmeta">API https://concierge.atgtickets.com</div>']);
+  if(m.src) rows.push(['Package','<div class="fgname">'+code('@atg-digital/ui-components')+'</div><div class="fgmeta">components/src/components/'+h(m.src)+'/'+h(m.src)+'.stories.tsx</div>']);
+  if(m.tokens) rows.push(['Tokens','<div class="fgname">'+code('@atg-digital/ui-tokens')+' <span class="fgmeta" style="display:inline">theme atg--light</span></div><div class="fgname">'+lnk(SB+'design-system-tokens--docs','Tokens (Storybook)')+'</div><div class="fgname">'+lnk(SB+'design-system-palette--docs','Palette (Storybook)')+'</div><div class="fgmeta">Token names in code use underscores, e.g. primitives_color_brand_one_350</div>']);
+  return rows;
+}
 
 /* ---------- rendering ---------- */
 const tokHtml=t=>t.k==='near'?`<code class="sem">${h(t.n).replace(/\./g,'.<wbr>')}</code><span class="livesrc amb">Prod uses ${h(t.mine)} (${h(t.src)}), suggested token is ${h(t.val)}</span>`:t.k==='ds'?`${t.ref?`<a class="lk tkl" href="${h(t.ref)}" target="_blank" rel="noopener">`:''}<code class="sem">${h(t.n).replace(/\./g,'.<wbr>')}</code>${t.ref?' ↗</a>':''} <em>component token</em>`:t.k==='dsdiff'?`<code class="sem">${h(t.n).replace(/\./g,'.<wbr>')}</code> <em class="amb">Token value: ${h(t.note)} · this element: ${h(t.mine)}</em>`:t.k==='more'?`<span class="more">${h(t.n)}</span>`
@@ -2552,9 +2636,11 @@ function build(el){
     }
     if(L.sb) fgRows.push(['In Storybook','<div class="fgname">'+lnk(L.sb,L.sbn||L.sb.split('/docs/')[1].replace('--docs',''))+'</div>']);
   }
+  reactRows(el).forEach(r=>fgRows.push(r));
+  for(let i=fgRows.length-1;i>=0;i--) if(fgRows[i][0]==='Note') fgRows.splice(i,1);
   const fgHtml=fgRows.length?'<div class="grp fg"><h6>'+(c.icon?'Icon':'Component links')+'</h6><div class="gb">'+fgRows.map(r=>'<div class="rw"><div class="k">'+r[0]+'</div><div class="v">'+r[1]+'</div></div>').join('')+'</div>'+(c.icon?'':'<div class="lockrow"><span class="lockhint">'+(locked?'Locked · press L or Esc to release':'Press L to lock and click links')+'</span></div>')+'</div>':'';
       /* CSS rows grouped by what they describe */
-  const GROUPS=[['Layout',/^(layout|size)$/],['Type',/^(font|family)$/],['Colour',/^(color|icon colour|background|opacity)$/],['Shape',/^(border|radius|shadow)/],['Spacing',/^(padding|margin|gap)$/]];
+  const GROUPS=[['Layout',/^(layout|size)$/],['Type',/^(font|family)$/],['Colour',/^(color|icon colour|background|gradient|opacity)$/],['Shape',/^(border|radius|shadow)/],['Spacing',/^(padding|margin|gap)$/]];
   const rows=rowsFor(el,cs,r,sc), used=new Set(), ds=dsFor(c.fig); rows.forEach(x=>refine(x,ds,el,c));
   const cssHtml=GROUPS.map(([name,re])=>{
     const g=rows.filter(x=>re.test(x.k)); g.forEach(x=>used.add(x)); return g.length?`<div class="grp"><h6>${name}</h6><div class="gb">${g.map(rowHtml).join('')}</div></div>`:'';
@@ -2563,8 +2649,9 @@ function build(el){
   const mcT=fgEl&&fgEl!==el?comp(fgEl):c;
   const muiT=(c.lib==='MUI'?c.name:(mcT.lib==='MUI'?mcT.name:'')).split(' ')[0];   // sub-parts ("InputBase input") are named by their component
   const figT=c.fig&&!LAYERS.has(c.fig.name)?String(c.fig.name).replace(/^<>\s*/,''):'';
-  const title=c.icon?(c.icon.name||'Icon'):([muiT,figT].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' / ')||c.name);
-  const libChip=c.icon?'<span class="lib">Icon</span>':'';
+  const rmHost=el.closest('[data-react]'), rmT=rmHost&&RMAP[rmHost.dataset.react];
+  const title=c.icon?(c.icon.name||'Icon'):(rmT?rmT.comp+(figT?' / '+figT:''):([muiT,figT].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' / ')||c.name));
+  const libChip=c.icon?'<span class="lib">Icon</span>':(rmT?'<span class="lib">React</span>':'');
   card.innerHTML=
    `<div class="hd"><div class="nm"><span class="nmt"><b>${h(title)}</b><span class="tagl">&lt;${h(c.tag)}&gt;</span></span>${libChip}</div>`+
    `</div>`+
@@ -2591,11 +2678,10 @@ function place(){
 function hide(){ cur=null; card.hidden=true; hl.hidden=true; }
 function pick(t){
   if(locked) return;
-  const site=document.getElementById('site');
-  if(!on||!site||!t||t===site||!site.contains(t)){ hide(); return; }
+  const L=document.getElementById('atgChat'), site=L&&L.querySelector('.atg-chat__launcher');   /* inspect the widget (the launcher pill) only: not the page, not the expanded panel */
+  if(!on||!site||!t||!site.contains(t)){ hide(); return; }
   let el=t.closest('svg')||t;
   while(el!==site&&!el.getClientRects().length) el=el.parentElement;   // display:contents
-  if(el===site){ hide(); return; }
   if(el!==cur){ cur=el; build(el); drawBox(el); }
   card.hidden=false; hl.hidden=false; place();
 }
@@ -2625,22 +2711,52 @@ function setOn(v){
   try{localStorage.setItem('proto.codeInspect',on?'1':'');}catch(e){}
 }
 sw.addEventListener('click',()=>setOn(!on));
-/* code inspect hidden for now: try{ if(localStorage.getItem('proto.codeInspect')==='1') setOn(true); }catch(e){} */
+try{ if(localStorage.getItem('proto.codeInspect')==='1') setOn(true); }catch(e){}
 })();
 
 /* ---------- Theo AI chat widget (mock-up of atgtickets.com concierge) ----------
    Launcher pill (bottom-right) ⇄ docked chat panel. Bare-bones: open, close, compact/expand, send. */
 const CHAT={open:false,compact:false,hover:false,msgs:[],draft:'',tip:0,tipT:null,w:0};
 const CHAT_TIPS=['See shows near me','Show me musicals','What’s on this weekend?'];
+const FB_IC=(d,n)=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-icon="'+n+'" data-icon-src="local"><path fill="currentColor" d="'+d+'"/></svg>';
+const CHAT_UP=FB_IC('M9 21h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.58 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2zM9 9l4.34-4.34L12 10h9v2l-3 7H9V9zM1 9h4v12H1z','Thumb up'), CHAT_UPF=FB_IC('M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z','Thumb up (selected)');
+const CHAT_DOWN=FB_IC('M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm0 12l-4.34 4.34L12 14H3v-2l3-7h9v10zm4-12h4v12h-4z','Thumb down'), CHAT_DOWNF=FB_IC('M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z','Thumb down (selected)');
+const CHAT_FOLLOW=['Musicals','Plays','Comedy'];   /* follow-up chips shown after Theo's reply (from the live widget) */
+const CHAT_REPLY='I can’t answer that, but I can help you find great shows. What kind of shows do you like?';
 const CHAT_CHIPS=['What’s popular in the West End right now?','What’s on near me?','Find feel-good shows this weekend'];
-const CHAT_SPARK='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.1369 11.519L18.4109 10.74C17.1833 10.3939 16.0651 9.73855 15.1632 8.83668C14.2613 7.9348 13.606 6.81657 13.2599 5.58898L12.4809 2.86298C12.4417 2.76761 12.3751 2.68603 12.2894 2.62862C12.2038 2.57121 12.103 2.54056 11.9999 2.54056C11.8968 2.54056 11.796 2.57121 11.7104 2.62862C11.6247 2.68603 11.5581 2.76761 11.5189 2.86298L10.7399 5.58898C10.3938 6.81657 9.73849 7.9348 8.83662 8.83668C7.93474 9.73855 6.81651 10.3939 5.58892 10.74L2.86292 11.519C2.75825 11.5487 2.66613 11.6117 2.60053 11.6985C2.53493 11.7853 2.49944 11.8912 2.49944 12C2.49944 12.1088 2.53493 12.2146 2.60053 12.3014C2.66613 12.3882 2.75825 12.4513 2.86292 12.481L5.58892 13.26C6.81651 13.6061 7.93474 14.2614 8.83662 15.1633C9.73849 16.0652 10.3938 17.1834 10.7399 18.411L11.5189 21.137C11.5486 21.2417 11.6117 21.3338 11.6985 21.3994C11.7853 21.465 11.8911 21.5005 11.9999 21.5005C12.1087 21.5005 12.2146 21.465 12.3014 21.3994C12.3882 21.3338 12.4512 21.2417 12.4809 21.137L13.2599 18.411C13.606 17.1834 14.2613 16.0652 15.1632 15.1633C16.0651 14.2614 17.1833 13.6061 18.4109 13.26L21.1369 12.481C21.2416 12.4513 21.3337 12.3882 21.3993 12.3014C21.4649 12.2146 21.5004 12.1088 21.5004 12C21.5004 11.8912 21.4649 11.7853 21.3993 11.6985C21.3337 11.6117 21.2416 11.5487 21.1369 11.519Z"/><path class="atg-sm" fill="currentColor" d="M20.7426 5.54562L20.0834 5.35682C19.7865 5.27295 19.5161 5.11412 19.298 4.89555C19.0799 4.67698 18.9214 4.40597 18.8377 4.10846L18.6493 3.4478C18.6398 3.42469 18.6237 3.40492 18.603 3.39101C18.5823 3.37709 18.5579 3.36966 18.533 3.36966C18.5081 3.36966 18.4837 3.37709 18.463 3.39101C18.4423 3.40492 18.4261 3.42469 18.4167 3.4478L18.2283 4.10846C18.1446 4.40597 17.9861 4.67698 17.768 4.89555C17.5499 5.11412 17.2795 5.27295 16.9826 5.35682L16.3234 5.54562C16.2981 5.55282 16.2758 5.5681 16.2599 5.58913C16.2441 5.61017 16.2355 5.63582 16.2355 5.66219C16.2355 5.68856 16.2441 5.71421 16.2599 5.73525C16.2758 5.75628 16.2981 5.77156 16.3234 5.77876L16.9826 5.96756C17.2795 6.05143 17.5499 6.21025 17.768 6.42883C17.9861 6.6474 18.1446 6.91841 18.2283 7.21592L18.4167 7.87658C18.4239 7.90194 18.4391 7.92427 18.4601 7.94017C18.4811 7.95606 18.5067 7.96467 18.533 7.96467C18.5593 7.96467 18.5849 7.95606 18.6059 7.94017C18.6269 7.92427 18.6421 7.90194 18.6493 7.87658L18.8377 7.21592C18.9214 6.91841 19.0799 6.6474 19.298 6.42883C19.5161 6.21025 19.7865 6.05143 20.0834 5.96756L20.7426 5.77876C20.7679 5.77156 20.7902 5.75628 20.806 5.73525C20.8219 5.71421 20.8305 5.68856 20.8305 5.66219C20.8305 5.63582 20.8219 5.61017 20.806 5.58913C20.7902 5.5681 20.7679 5.55282 20.7426 5.54562Z"/></svg>';
+const CHAT_SPARK='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-icon="AI sparkle" data-icon-src="live"><path fill="currentColor" d="M21.1369 11.519L18.4109 10.74C17.1833 10.3939 16.0651 9.73855 15.1632 8.83668C14.2613 7.9348 13.606 6.81657 13.2599 5.58898L12.4809 2.86298C12.4417 2.76761 12.3751 2.68603 12.2894 2.62862C12.2038 2.57121 12.103 2.54056 11.9999 2.54056C11.8968 2.54056 11.796 2.57121 11.7104 2.62862C11.6247 2.68603 11.5581 2.76761 11.5189 2.86298L10.7399 5.58898C10.3938 6.81657 9.73849 7.9348 8.83662 8.83668C7.93474 9.73855 6.81651 10.3939 5.58892 10.74L2.86292 11.519C2.75825 11.5487 2.66613 11.6117 2.60053 11.6985C2.53493 11.7853 2.49944 11.8912 2.49944 12C2.49944 12.1088 2.53493 12.2146 2.60053 12.3014C2.66613 12.3882 2.75825 12.4513 2.86292 12.481L5.58892 13.26C6.81651 13.6061 7.93474 14.2614 8.83662 15.1633C9.73849 16.0652 10.3938 17.1834 10.7399 18.411L11.5189 21.137C11.5486 21.2417 11.6117 21.3338 11.6985 21.3994C11.7853 21.465 11.8911 21.5005 11.9999 21.5005C12.1087 21.5005 12.2146 21.465 12.3014 21.3994C12.3882 21.3338 12.4512 21.2417 12.4809 21.137L13.2599 18.411C13.606 17.1834 14.2613 16.0652 15.1632 15.1633C16.0651 14.2614 17.1833 13.6061 18.4109 13.26L21.1369 12.481C21.2416 12.4513 21.3337 12.3882 21.3993 12.3014C21.4649 12.2146 21.5004 12.1088 21.5004 12C21.5004 11.8912 21.4649 11.7853 21.3993 11.6985C21.3337 11.6117 21.2416 11.5487 21.1369 11.519Z"/><path class="atg-sm" fill="currentColor" d="M20.7426 5.54562L20.0834 5.35682C19.7865 5.27295 19.5161 5.11412 19.298 4.89555C19.0799 4.67698 18.9214 4.40597 18.8377 4.10846L18.6493 3.4478C18.6398 3.42469 18.6237 3.40492 18.603 3.39101C18.5823 3.37709 18.5579 3.36966 18.533 3.36966C18.5081 3.36966 18.4837 3.37709 18.463 3.39101C18.4423 3.40492 18.4261 3.42469 18.4167 3.4478L18.2283 4.10846C18.1446 4.40597 17.9861 4.67698 17.768 4.89555C17.5499 5.11412 17.2795 5.27295 16.9826 5.35682L16.3234 5.54562C16.2981 5.55282 16.2758 5.5681 16.2599 5.58913C16.2441 5.61017 16.2355 5.63582 16.2355 5.66219C16.2355 5.68856 16.2441 5.71421 16.2599 5.73525C16.2758 5.75628 16.2981 5.77156 16.3234 5.77876L16.9826 5.96756C17.2795 6.05143 17.5499 6.21025 17.768 6.42883C17.9861 6.6474 18.1446 6.91841 18.2283 7.21592L18.4167 7.87658C18.4239 7.90194 18.4391 7.92427 18.4601 7.94017C18.4811 7.95606 18.5067 7.96467 18.533 7.96467C18.5593 7.96467 18.5849 7.95606 18.6059 7.94017C18.6269 7.92427 18.6421 7.90194 18.6493 7.87658L18.8377 7.21592C18.9214 6.91841 19.0799 6.6474 19.298 6.42883C19.5161 6.21025 19.7865 6.05143 20.0834 5.96756L20.7426 5.77876C20.7679 5.77156 20.7902 5.75628 20.806 5.73525C20.8219 5.71421 20.8305 5.68856 20.8305 5.66219C20.8305 5.63582 20.8219 5.61017 20.806 5.58913C20.7902 5.5681 20.7679 5.55282 20.7426 5.54562Z"/></svg>';
 /* pill icon: big star gradient rotates clockwise (8.4s, same as the border); small star fades out and in */
 const CHAT_PATHS=[...CHAT_SPARK.matchAll(/ d="([^"]+)"/g)].map(x=>x[1]);
 const CHAT_STAR_MASK="url('data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="'+CHAT_PATHS[0]+'"/></svg>')+"')";
-const CHAT_SPARK_GRAD='<span class="atg-icon" aria-hidden="true"><span class="atg-starwrap"><span class="atg-star" style="-webkit-mask-image:'+CHAT_STAR_MASK+';mask-image:'+CHAT_STAR_MASK+'"></span></span><svg viewBox="0 0 24 24" focusable="false"><path class="atg-sm" d="'+CHAT_PATHS[1]+'"/></svg></span>';
-const CHAT_CHEV='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CHAT_SEND='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHAT_SPARK_GRAD='<span class="atg-icon" aria-hidden="true"><span class="atg-starwrap"><span class="atg-star" style="-webkit-mask-image:'+CHAT_STAR_MASK+';mask-image:'+CHAT_STAR_MASK+'"></span></span><svg viewBox="0 0 24 24" focusable="false" data-icon="AI sparkle (small star)" data-icon-src="live"><path class="atg-sm" d="'+CHAT_PATHS[1]+'"/></svg></span>';
+const CHAT_CHEV='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-icon="Chevron down" data-icon-src="local"><path d="M4 8.5l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/></svg>';
+const CHAT_REFRESH='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-icon="Refresh" data-icon-src="local"><path fill="currentColor" d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>';
+const CHAT_SEND='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-icon="Arrow forward (send)" data-icon-src="local"><path fill="currentColor" d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>';
 
+/* Figma component names / ids for the code inspect (read from the Backdrop library files; see ORIG in the inspector).
+   Parts without a design-system component are named as custom, so the inspector says so instead of guessing. */
+function chatAnnotate(root){
+  const F=(sel,name,id,variant,note)=>root.querySelectorAll(sel).forEach(e=>{
+    e.setAttribute('data-figma',name); e.setAttribute('data-src','live');
+    id?e.setAttribute('data-figma-id',id):e.removeAttribute('data-figma-id');
+    variant?e.setAttribute('data-figma-variant',variant):e.removeAttribute('data-figma-variant');
+    note?e.setAttribute('data-figma-note',note):e.removeAttribute('data-figma-note');
+  });
+  const custom='Custom to Theo, not a design-system component. Colours and type use Backdrop tokens.';
+  F('.atg-chat__launcher','Theo launcher (custom)','','',custom);
+  F('.atg-chat__panel','Theo panel (custom)','','',custom);
+  F('.atg-chat__welcome','Welcome card (custom)','','',custom);
+  F('.atg-chat__msg','Chat message (custom)','','',custom);
+  F('.atg-chat__close,.atg-chat__reset','<> Icon button','5906:127083','Style=Transparent, Size=Medium');
+  F('.atg-chat__send','<> Icon button','5906:127083','Size=Medium','Solid primary fill, 40x40, radius 8');
+  F('.atg-chat__fb','<> Icon button','5906:127083','Style=Transparent, Size=Medium','Thumb icons from the MUI icon set');
+  F('.atg-chat__head h2','<> Typography','7682:269','labelSmall');
+  F('.atg-chat__wrow p','<> Typography','7682:269','labelLarge');
+  F('.atg-chat__welcome>p, .atg-chat__chip','<> Typography','7682:269','bodySmall');
+  F('.atg-chat__chips','<> Chip list','7251:28952','');
+  F('.atg-chat__chip','<> Chip','7251:28913','Size=Large');
+  F('.atg-chat__field','Text field','14607:66','Variant=Outlined, multiline');
+}
 function chatEl(){ return document.getElementById('atgChat'); }
 
 /* Called from render(): (re)attach the widget to the current browser window / phone screen. */
@@ -2658,21 +2774,25 @@ function chatBuild(host,vp){
   const L=document.createElement('div'); L.id='atgChat'; L.className='atg-chat'+(CHAT.open?' is-open':'');
   const longest=CHAT_TIPS.reduce((a,b)=>b.length>a.length?b:a,'');
   L.innerHTML=
-   `<button class="atg-chat__launcher" type="button" aria-haspopup="dialog" aria-controls="atgChatPanel" aria-expanded="${CHAT.open}">${CHAT_SPARK_GRAD}`+
+   `<button class="atg-chat__launcher" data-react="launcher" type="button" aria-haspopup="dialog" aria-controls="atgChatPanel" aria-expanded="${CHAT.open}">${CHAT_SPARK_GRAD}`+
      `<span class="atg-chat__tips"><span class="atg-chat__tip is-sizer" aria-hidden="true">${longest}</span><span class="atg-chat__tip" data-cur>${CHAT_TIPS[CHAT.tip]}</span></span></button>`+
-   `<section class="atg-chat__panel" id="atgChatPanel" role="dialog" aria-label="Theo at ATG Tickets" aria-hidden="${!CHAT.open}">`+
-     `<div class="atg-chat__head"><h2>Theo at ATG Tickets</h2><button class="atg-chat__close" type="button" aria-label="Close concierge">${CHAT_CHEV}</button></div>`+
+   `<section class="atg-chat__panel" data-react="panel" id="atgChatPanel" role="dialog" aria-label="Theo at ATG Tickets" aria-hidden="${!CHAT.open}">`+
+     `<div class="atg-chat__head" data-react="header"><h2 data-react="title">Theo at ATG Tickets</h2><button class="atg-chat__reset" data-react="reset" type="button" aria-label="Reset conversation">${CHAT_REFRESH}</button><button class="atg-chat__close" data-react="close" type="button" aria-label="Close concierge">${CHAT_CHEV}</button></div>`+
      `<div class="atg-chat__body">`+
-       `<div class="atg-chat__welcome"><div class="atg-chat__wrow">${CHAT_SPARK}<p>Welcome to ATG</p></div><p>Find your perfect show with Theo, our AI-powered assistant.</p></div>`+
-       `<div class="atg-chat__msg">Hi, I’m here to help! Ask me about shows, dates, tickets and our venues. For order help, head to our Help Centre.</div>`+
-       `<div class="atg-chat__chips">${CHAT_CHIPS.map(c=>`<button class="atg-chat__chip" type="button">${c}</button>`).join('')}</div>`+
+       `<div class="atg-chat__welcome" data-react="welcome"><div class="atg-chat__wrow">${CHAT_SPARK}<p>Welcome to ATG</p></div><p>Find your perfect show with Theo, our AI-powered assistant.</p></div>`+
+       `<div class="atg-chat__msg" data-react="msg">Hi, I’m here to help! Ask me about shows, dates, tickets and our venues. For order help, head to our Help Centre.</div>`+
+       `<div class="atg-chat__chips atg-chat__chips--start" data-react="chips">${CHAT_CHIPS.map(c=>`<button class="atg-chat__chip" data-react="chip" type="button">${c}</button>`).join('')}</div>`+
+       `<p class="atg-chat__legal" data-react="legal">Please don’t share any personal information and ensure you check all details before relying on answers given. By using our AI services, you agree to our <a href="#" data-stop>Terms of Use</a> and acknowledge our <a href="#" data-stop>Privacy Policy</a>.</p>`+
        `<div class="atg-chat__thread" aria-live="polite"></div>`+
-       `<p class="atg-chat__legal">Please don’t share any personal information and ensure you check all details before relying on answers given. By using our AI services, you agree to our <a href="#" data-stop>Terms of Use</a> and acknowledge our <a href="#" data-stop>Privacy Policy</a>.</p>`+
+       `<div class="atg-chat__chips atg-chat__chips--follow" data-react="chips"></div>`+
+       `<div class="atg-chat__feedback" data-react="feedback" role="group" aria-label="Rate this response" hidden>`+
+         `<button class="atg-chat__fb" data-react="fb" data-fb="up" type="button" aria-pressed="false" aria-label="Good response">${CHAT_UP}${CHAT_UPF}</button>`+
+         `<button class="atg-chat__fb" data-react="fb" data-fb="down" type="button" aria-pressed="false" aria-label="Bad response">${CHAT_DOWN}${CHAT_DOWNF}</button></div>`+
      `</div>`+
-     `<form class="atg-chat__form" action="#"><div class="atg-chat__glow"></div><div class="atg-chat__field"><textarea rows="1" placeholder="Ask me a question" aria-label="Ask me a question"></textarea>`+
-       `<button class="atg-chat__send" type="submit" aria-label="Send message" disabled>${CHAT_SEND}</button></div></form>`+
+     `<form class="atg-chat__form" action="#"><div class="atg-chat__glow" aria-hidden="true"><i></i><i></i></div><div class="atg-chat__field" data-react="input"><textarea rows="1" placeholder="Ask me a question" aria-label="Ask me a question"></textarea>`+
+       `<button class="atg-chat__send" data-react="send" type="submit" aria-label="Send" disabled>${CHAT_SEND}</button></div></form>`+
    `</section>`;
-  host.appendChild(L);
+  host.appendChild(L); chatAnnotate(L);
 
   const q=s=>L.querySelector(s), launcher=q('.atg-chat__launcher'), panel=q('.atg-chat__panel'), ta=q('textarea'), send=q('.atg-chat__send');
   ta.value=CHAT.draft; send.disabled=!CHAT.draft.trim();
@@ -2685,7 +2805,11 @@ function chatBuild(host,vp){
   launcher.addEventListener('mouseleave',()=>{ CHAT.hover=false; chatSize(); });
   launcher.addEventListener('focus',()=>{ CHAT.hover=true; chatSize(); chatNudge(); });
   launcher.addEventListener('blur',()=>{ CHAT.hover=false; chatSize(); });
-  L.querySelectorAll('.atg-chat__chip').forEach(b=>b.addEventListener('click',()=>chatSend(b.textContent)));
+  L.addEventListener('click',e=>{
+    const c=e.target.closest('.atg-chat__chip'); if(c){ chatSend(c.textContent); return; }
+    const f=e.target.closest('.atg-chat__fb'); if(f){ const m=CHAT.msgs[CHAT.msgs.length-1]; if(m&&m.follow){ m.fb=(m.fb===f.dataset.fb)?null:f.dataset.fb; chatPaint(); } }
+  });
+  q('.atg-chat__reset').addEventListener('click',()=>{ CHAT.msgs=[]; chatPaint(); const t=q('textarea'); if(t) t.focus({preventScroll:true}); });
   L.querySelectorAll('.atg-chat__legal a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
   const grow=()=>{ ta.style.height='24px'; ta.style.height=Math.min(ta.scrollHeight,96)+'px'; };
   ta.addEventListener('input',()=>{ CHAT.draft=ta.value; send.disabled=!ta.value.trim(); grow(); });
@@ -2722,7 +2846,7 @@ function chatSize(){
   const compact=CHAT.compact&&!CHAT.hover;
   b.classList.toggle('is-compact',compact);
   if(compact!==CHAT.wasCompact){ CHAT.wasCompact=compact; chatCompactMotion(compact); }
-  b.style.width=(compact?50:CHAT.w)+'px';
+  b.style.width=(compact?(parseFloat(getComputedStyle(L).getPropertyValue('--atg-cw'))||50):CHAT.w)+'px';
 }
 function chatSet(open){
   const L=chatEl(); if(!L) return; CHAT.open=open; if(open&&!CHAT.used){ CHAT.used=true; chatMotion(false); }   /* first use: ease the animations to rest */
@@ -2735,15 +2859,22 @@ function chatSet(open){
 function chatSend(text){
   text=(text||'').trim(); if(!text) return;
   CHAT.msgs.push({r:'user',t:text}); chatPaint();
-  setTimeout(()=>{ CHAT.msgs.push({r:'bot',t:'Thanks – this is a mock-up, so I can’t search shows yet. The real Theo would answer here.'}); chatPaint(); },700);
+  const pn=()=>{ const L=chatEl(); return L&&L.querySelector('.atg-chat__panel'); };
+  if(pn()) pn().classList.add('is-thinking');   /* the glow behind the input shows while Theo is replying */
+  setTimeout(()=>{ CHAT.msgs.push({r:'bot',t:CHAT_REPLY,follow:true}); chatPaint(); if(pn()) pn().classList.remove('is-thinking'); },1400);
 }
 function chatPaint(){
   const L=chatEl(); if(!L) return;
   const th=L.querySelector('.atg-chat__thread'), body=L.querySelector('.atg-chat__body');
   th.textContent='';
-  CHAT.msgs.forEach(m=>{ const d=document.createElement('div'); d.className='atg-chat__msg'+(m.r==='user'?' is-user':''); d.textContent=m.t; th.appendChild(d); });
+  CHAT.msgs.forEach(m=>{ const d=document.createElement('div'); d.className='atg-chat__msg'+(m.r==='user'?' is-user':''); d.setAttribute('data-react',m.r==='user'?'userMsg':'msg'); d.textContent=m.t; th.appendChild(d); });
   L.querySelector('.atg-chat__panel').classList.toggle('has-msgs',CHAT.msgs.length>0);
-  body.scrollTop=body.scrollHeight;
+  const fo=L.querySelector('.atg-chat__chips--follow'); const last=CHAT.msgs[CHAT.msgs.length-1];
+  const fbw=L.querySelector('.atg-chat__feedback'); fbw.hidden=!(last&&last.follow);
+  fbw.querySelectorAll('.atg-chat__fb').forEach(b=>b.setAttribute('aria-pressed',String(!!last&&last.fb===b.dataset.fb)));
+  fo.innerHTML=(last&&last.follow)?CHAT_FOLLOW.map(c=>'<button class="atg-chat__chip" data-react="chip" type="button">'+c+'</button>').join(''):'';
+  chatAnnotate(L);
+  body.scrollTop=CHAT.msgs.length?body.scrollHeight:0;   /* a fresh chat opens at the top, on the welcome card and “Hi, I’m here to help!” */
 }
 document.getElementById('versionSeg').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
