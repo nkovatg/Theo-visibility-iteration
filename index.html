@@ -1054,21 +1054,20 @@ body[data-version="2"] .atg-starwrap{animation:atgChatPulse 2.4s ease-in-out inf
 body[data-version="2"] .atg-icon .atg-sm{fill:#fff}
 body[data-version="2"] .atg-chat__tip{color:#fff;font-weight:600}
 /* Version 3 "Fade in": starts with no outline (same pill and star as Light). After 0.4s the outline draws in clockwise from the pill's top-left
-   at a constant speed (JS-driven, 3s, soft leading end) with the gradient held still, lightest at the start point. A second sweep (1.8s) then redraws it in the original gradient colours, and the light fade travels once round the outline and
+   at a constant speed (JS-driven, 3s, soft leading end) with the gradient held still, lightest at the start point. A second sweep (3.6s, constant speed) then redraws it in the original gradient colours, and the light fade travels once round the outline and
    back to that start point (8.4s), then everything eases to a pause. */
 @property --atg-d{syntax:'<angle>';inherits:true;initial-value:0deg}
 @property --atg-r{syntax:'<angle>';inherits:false;initial-value:0deg}
-@property --atg-e{syntax:'<angle>';inherits:false;initial-value:-8deg}
+@property --atg-e{syntax:'<angle>';inherits:true;initial-value:-8deg}
 /* the first draw-in is lightened (50% white wash); once the line has closed, a second sweep from the start point redraws it in the original gradient colours */
-@keyframes atgChatRecolor{from{--atg-e:-8deg}to{--atg-e:366deg}}
 @keyframes atgChatRing{from{--atg-r:0deg}to{--atg-r:360deg}}
-body[data-version="3"] .atg-chat__launcher{--atg-d:0deg;border:0;padding:13px 16px 13px 13px;background:#fff;animation:none}
-body[data-version="3"] .atg-chat__launcher::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;--atg-e:-8deg;--atg-a:calc(var(--atg-a0,315deg) + var(--atg-h,0deg) + var(--atg-r,0deg));
+body[data-version="3"] .atg-chat__launcher{--atg-d:0deg;--atg-e:-8deg;border:0;padding:13px 16px 13px 13px;background:#fff;animation:none}
+body[data-version="3"] .atg-chat__launcher::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;--atg-a:calc(var(--atg-a0,315deg) + var(--atg-h,0deg) + var(--atg-r,0deg));
   background:conic-gradient(from var(--atg-a0,315deg),transparent var(--atg-e),rgba(255,255,255,.5) calc(var(--atg-e) + 8deg)),conic-gradient(from var(--atg-a),#d0b9f8 0deg,#b591f8 60deg,#5414cc 140deg,#4800cc 220deg,#5414cc 290deg,#b591f8 330deg,#d0b9f8 360deg);
   mask:conic-gradient(from var(--atg-a0,315deg),#000 calc(var(--atg-d) - 6deg),transparent var(--atg-d)),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   mask-composite:intersect,exclude;
-  animation:atgChatRecolor 1.8s ease-in-out 3.4s 1 both,atgChatRing 8.4s linear 5.2s 1 both}
-@media (prefers-reduced-motion:reduce){body[data-version="3"] .atg-chat__launcher{--atg-d:366deg}body[data-version="3"] .atg-chat__launcher::before{animation:none!important;--atg-e:366deg}}
+  animation:atgChatRing 8.4s linear 7s 1 both}
+@media (prefers-reduced-motion:reduce){body[data-version="3"] .atg-chat__launcher{--atg-d:366deg;--atg-e:366deg}body[data-version="3"] .atg-chat__launcher::before{animation:none!important}}
 @keyframes atgChatTipIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @keyframes atgChatTipOut{from{transform:translateY(0)}to{transform:translateY(-100%)}}
 @keyframes atgChatFadeIn{from{opacity:0}to{opacity:1}}
@@ -2810,23 +2809,25 @@ function chatRingAngle(w,h,p){
 function chatDraw(instant){
   const b=document.querySelector('.atg-chat__launcher'); if(!b) return;
   clearTimeout(CHAT.drawT); CHAT.drawTok=(CHAT.drawTok||0)+1; const tok=CHAT.drawTok;
-  const w=b.offsetWidth, h=b.offsetHeight, a0=chatRingAngle(w,h,0);
-  b.style.setProperty('--atg-a0',a0.toFixed(1)+'deg');
-  if(instant||chatReduced()){ b.style.setProperty('--atg-d','366deg'); b.style.setProperty('--atg-h','0deg'); return; }
-  b.style.setProperty('--atg-d','0deg'); b.style.setProperty('--atg-h','0deg');
-  CHAT.drawT=setTimeout(()=>{
-    const t0=performance.now(), dur=3000;
+  const w=b.offsetWidth, h=b.offsetHeight, a0=chatRingAngle(w,h,0), P=b.style;
+  P.setProperty('--atg-a0',a0.toFixed(1)+'deg');
+  if(instant||chatReduced()){ P.setProperty('--atg-d','366deg'); P.setProperty('--atg-e','366deg'); P.setProperty('--atg-h','0deg'); return; }
+  P.setProperty('--atg-d','0deg'); P.setProperty('--atg-e','-8deg'); P.setProperty('--atg-h','0deg');
+  /* the draw eases in and out over 3s; the colour sweep follows the same path at a constant speed over 3.6s, so it never moves faster than the draw */
+  const sweep=(prop,done,DUR,linear)=>{
+    const t0=performance.now();
     (function step(now){
       if(CHAT.drawTok!==tok) return;
-      const k=Math.min(1,(now-t0)/dur), p=0.5-0.5*Math.cos(Math.PI*k);   /* ease-in-out along the outline's length */
-      const d=k>=1?366:(p<=0?0:(chatRingAngle(w,h,p)-a0+360)%360);
-      b.style.setProperty('--atg-d',d.toFixed(1)+'deg');
-      if(k<1) requestAnimationFrame(step);
+      const k=Math.min(1,(now-t0)/DUR), p=linear?k:0.5-0.5*Math.cos(Math.PI*k);   /* progress along the outline's length */
+      const d=k>=1?366:(p<=0?(prop==='--atg-e'?-8:0):(chatRingAngle(w,h,p)-a0+360)%360);
+      P.setProperty(prop,d.toFixed(1)+'deg');
+      if(k<1) requestAnimationFrame(step); else if(done) done();
     })(t0);
-  },400);
+  };
+  CHAT.drawT=setTimeout(()=>sweep('--atg-d',()=>sweep('--atg-e',null,3600,true),3000,false),400);
 }
 function chatSync(){ CHAT.active=false; clearTimeout(CHAT.mT); if(chatV3()) chatDraw(CHAT.used); if(chatReduced()) return; if(CHAT.used){ chatMotion(false,true); return; } const c=!!(CHAT.compact&&!CHAT.hover); CHAT.wasCompact=c;
-  if(chatV3()&&!c){ chatMotion(true); CHAT.mT=setTimeout(()=>chatMotion(false),13600); return; }   /* Fade in: 0.4s wait + 3s draw + 1.8s recolour + 8.4s fade, then ease to a pause */
+  if(chatV3()&&!c){ chatMotion(true); CHAT.mT=setTimeout(()=>chatMotion(false),15400); return; }   /* Fade in: 0.4s wait + 3s draw + 3.6s recolour + 8.4s fade, then ease to a pause */
   chatCompactMotion(c); }
 function chatReset(){ CHAT.open=false; CHAT.used=false; CHAT.msgs=[]; CHAT.draft=''; const L=chatEl(); if(L) L.remove(); chatMount(); }
 window.addEventListener('resize',()=>requestAnimationFrame(chatPos));
